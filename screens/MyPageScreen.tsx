@@ -25,6 +25,7 @@ import { BugReportForm } from '@/components/bug-report/BugReportForm';
 import { CategoryChip, DdayChip } from '@/components/events/EventChip';
 import { MobileBottomNavigation } from '@/components/mobile-bottom-navigation';
 import { LoginRequiredPrompt } from '@/components/auth/LoginRequiredPrompt';
+import { NotificationSettings } from '@/components/notification-settings';
 import { ThemeSelector } from '@/components/theme-selector';
 import { useAuth } from '@/contexts/AuthProvider';
 import { useOnboarding } from '@/contexts/OnboardingContext';
@@ -411,6 +412,7 @@ export default function MyPageScreen() {
                 )}
               </Pressable>
               <ThemeSelector />
+              <NotificationSettings />
             </View>
 
             <BookmarkWidget

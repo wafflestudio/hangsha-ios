@@ -9,6 +9,7 @@ import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { NotificationNavigator } from '@/components/notification-navigator';
 import { AuthProvider } from '@/contexts/AuthProvider';
 import { BugReportProvider } from '@/contexts/BugReportContext';
 import { OnboardingProvider } from '@/contexts/OnboardingContext';
@@ -60,6 +61,7 @@ export default function RootLayout() {
                   <BottomSheetModalProvider>
                     <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} animated />
                     <AnimatedSplashOverlay />
+                    <NotificationNavigator />
                     <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
                       <Stack.Screen name="index" />
                       <Stack.Screen name="login" />

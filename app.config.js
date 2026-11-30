@@ -98,6 +98,7 @@ module.exports = {
         },
       ],
       "expo-status-bar",
+      "expo-notifications",
       [
         "expo-build-properties",
         {

@@ -9,6 +9,7 @@ import { useAuthIntentStore } from '@/stores/authIntentStore';
 import type { InterestCategory } from '@/types/category';
 import type { Event } from '@/types/event';
 import type { ExcludedKeyword, Memo, MemoUpdates } from '@/types/userData';
+import { useNotificationPermissionStore } from '@/stores/notificationPermissionStore';
 
 const BOOKMARK_PREVIEW_SIZE = 5;
 const BOOKMARK_PAGE_SIZE = 20;
@@ -21,6 +22,7 @@ export const userDataKeys = {
   interests: () => [...userDataKeys.all, 'interest-categories'] as const,
   memos: () => [...userDataKeys.all, 'memos'] as const,
   memosByTag: (tagId: number) => [...userDataKeys.memos(), 'tag', tagId] as const,
+  notificationPreferences: () => [...userDataKeys.all, 'notification-preferences'] as const,
 };
 
 interface UserDataContextValue {
@@ -135,8 +137,15 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         cachedBookmarkPages.some(([, page]) => page?.items.some(({ id }) => id === target.id)) ||
         target.isBookmarked === true;
       await (isBookmarked ? userApi.removeBookmark(target.id) : userApi.addBookmark(target.id));
+      return { wasAdded: !isBookmarked };
     },
-    onSuccess: async (_, target) => {
+    onSuccess: async ({ wasAdded }, target) => {
+      // 알림은 북마크한 행사에 대해 오므로, 북마크를 추가한 직후에 알림 권한을 묻는다.
+      if (wasAdded) {
+        void useNotificationPermissionStore.getState().requestIfUndetermined().catch((error) => {
+          console.warn('The notification permission request failed.', error);
+        });
+      }
       queryClient.setQueryData<Memo[]>(userDataKeys.memos(), (memos = []) =>
         memos.map((memo) =>
           memo.eventId === target.id ? { ...memo, isBookmarked: !memo.isBookmarked } : memo,

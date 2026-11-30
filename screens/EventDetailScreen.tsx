@@ -17,6 +17,7 @@ import { useScrollToFocusedInput } from '@/hooks/use-scroll-to-focused-input';
 import { useLoginGate } from '@/hooks/use-login-gate';
 import { useTheme } from '@/hooks/use-theme';
 import { getDDay } from '@/util/calendar/getDday';
+import { scheduleTestEventNotification } from '@/util/notification/testNotification';
 import { AdaptiveColors, BottomTabInset, getEventTypeColors, getEventTypeLabel, Spacing } from '@/util/theme';
 
 const MEMO_INPUT_KEYBOARD_OFFSET = 96;
@@ -62,6 +63,18 @@ export function EventDetailScreen() {
   const openApplyLink = async () => {
     if (!event.applyLink) return;
     try { await Linking.openURL(event.applyLink); } catch { Alert.alert('링크를 열 수 없어요', '지원 링크를 다시 확인해주세요.'); }
+  };
+  const sendTestNotification = async () => {
+    try {
+      const delaySeconds = await scheduleTestEventNotification(event);
+      if (delaySeconds === null) {
+        Alert.alert('알림 권한 필요', '휴대폰 설정에서 행샤 알림을 허용한 뒤 다시 시도해주세요.');
+        return;
+      }
+      Alert.alert('테스트 알림 예약', `${delaySeconds}초 뒤에 이 행사 알림이 옵니다. 홈으로 나가거나 앱을 종료한 뒤 눌러보세요.`);
+    } catch {
+      Alert.alert('테스트 알림 실패', '알림을 예약하지 못했습니다. 잠시 후 다시 시도해주세요.');
+    }
   };
   const closeDetail = () => {
     if (router.canGoBack()) {
@@ -162,6 +175,12 @@ export function EventDetailScreen() {
                 <FontAwesomeFreeSolid name="triangle-exclamation" size={17} color="#777777" />
                 <Text style={styles.reportText}>행사 정보 오류 제보하기</Text>
               </Pressable>
+              {__DEV__ ? (
+                <Pressable accessibilityRole="button" onPress={sendTestNotification} style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
+                  <FontAwesomeFreeSolid name="bell" size={17} color="#777777" />
+                  <Text style={styles.reportText}>[개발] 테스트 알림 보내기</Text>
+                </Pressable>
+              ) : null}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
